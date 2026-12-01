@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, errorText, type MapEntry, type PreviewResult, type Ruleset } from './api'
+import Library from './Library'
 import { remember } from './restore'
 import RulesEditor, { hitKey } from './RulesEditor'
 import { currentTheme, setTheme, type Theme } from './theme'
 import Workspace from './Workspace'
 
-type Page = 'redact' | 'restore' | 'rules'
-const pageFromHash = (): Page => (location.hash === '#/rules' ? 'rules' : location.hash === '#/restore' ? 'restore' : 'redact')
+type Page = 'redact' | 'restore' | 'rules' | 'library'
+const pageFromHash = (): Page =>
+  location.hash === '#/rules' ? 'rules' : location.hash === '#/library' ? 'library' : location.hash === '#/restore' ? 'restore' : 'redact'
 
 function App() {
   const [page, setPage] = useState(pageFromHash)
@@ -107,6 +109,16 @@ function App() {
     }
   }
 
+  // Changes the stored rules at once, starting from what the server has now: another device may have changed them.
+  // Unsaved edits on this page stay unsaved.
+  const store = (change: (sets: Ruleset[]) => Ruleset[]) =>
+    run(async () => {
+      const next = await api.save(change(await api.rulesets()))
+      setDraft(dirty ? change(draft) : next)
+      setSaved(next)
+      setStatus({ kind: 'ok', text: 'Saved.' })
+    })
+
   const save = () => run(async () => adopt(await api.save(draft), 'Saved.'))
   const discard = () => saved && adopt(saved, 'Changes discarded.')
   const reset = () => {
@@ -128,6 +140,7 @@ function App() {
           <a href="#/" aria-current={page === 'redact' ? 'page' : undefined}>Redact</a>
           <a href="#/restore" aria-current={page === 'restore' ? 'page' : undefined} title="Put the real values back into an LLM's answer.">Restore</a>
           <a href="#/rules" aria-current={page === 'rules' ? 'page' : undefined}>Rules</a>
+          <a href="#/library" aria-current={page === 'library' ? 'page' : undefined} title="Store rulesets and choose which ones apply.">Library</a>
         </nav>
         <span className="spacer" />
         {status && (
@@ -145,7 +158,9 @@ function App() {
         <button onClick={toggleTheme} title="Switch between light and dark mode.">{theme === 'dark' ? 'Light' : 'Dark'}</button>
       </header>
 
-      {page !== 'rules' ? (
+      {page === 'library' ? (
+        <Library sets={saved ?? []} busy={busy} onStore={store} />
+      ) : page !== 'rules' ? (
         <Workspace
           mode={page}
           conversation={conversation}

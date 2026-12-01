@@ -74,18 +74,18 @@ All settings are environment variables. Values that are empty or invalid fall ba
 - **Other websites cannot read your rules either.** The server answers only requests addressed to `localhost`, an IP address, or a name in `ALLOWED_HOSTS`. This blocks DNS rebinding, where a malicious site points its own domain at `127.0.0.1` and then reads the server as if it were its own.
 - **The browser is locked down too.** Every response carries a Content Security Policy that lets the page load only its own files, forbids framing (so another site cannot trick you into clicking **Reset all**), and turns off content-type guessing and referrers.
 - **Slow clients** cannot hold connections open: the server times out request headers after 10 seconds and bodies after a minute.
-- **Exposing it**: put it behind a reverse proxy with authentication and TLS before you change the port mapping, and add the name you open it with to `ALLOWED_HOSTS`. The **Copy** button needs HTTPS or localhost. Over plain HTTP, select the redacted text and press Ctrl+C.
+- **Exposing it**: put it behind a reverse proxy with authentication and TLS before you change the port mapping, and add the name you open it with to `ALLOWED_HOSTS`.
 - **Redaction finds only what the rules describe.** Names of people, customers and projects must be added by hand, and secrets without a key name or a known format are not found. Always read the redacted text before you send it anywhere.
 
 ## Backup and restore
 
-To back up, use **Rules → Export**, or run on the host:
+To back up, use **Library → Export**, or run on the host:
 
 ```bash
 docker compose exec memento-redact memento-redact-cli rules export > backup.yml
 ```
 
-To restore, use **Rules → Import…**, tick all rulesets, click **Replace all** and then **Save**. Or:
+To restore, use **Library → Import…**, tick all rulesets and click **Replace all**. Or:
 
 ```bash
 docker compose exec -T memento-redact memento-redact-cli rules import < backup.yml
@@ -99,7 +99,6 @@ docker compose exec -T memento-redact memento-redact-cli rules import < backup.y
 | `payload too large` | The text (in the UI: text plus rules) is over `MAX_PAYLOAD_SIZE`. Raise the limit, as a whole number of bytes. If the log says `is not a whole number of bytes`, your value was ignored. |
 | `host … is not allowed; add it to ALLOWED_HOSTS` | You opened the UI by a name other than `localhost`, e.g. `http://myhost.lan:8080`. Add that name to `ALLOWED_HOSTS`, or use the IP address. |
 | Log says `web UI not found` | `STATIC_DIR` has no built UI. Run `cd web && npm run build`, or use the image. |
-| **Copy** says it needs HTTPS | The page is on plain HTTP and not on localhost. Use HTTPS or localhost, or select the text and press Ctrl+C. |
 | A script gets `403 cross-origin request detected` | The script sends an `Origin` or `Sec-Fetch-Site` header from another site. Drop those headers. |
 | Something is not redacted | Add a word or a rule; see [docs/rules.md](docs/rules.md#writing-your-own-rules). |
 | Large pastes are slow | With the presets, the server needs about 2 to 7 seconds per MiB on a desktop CPU, more for text full of keys, values and usernames. A few KiB take milliseconds. The UI asks again when you pause typing, and the server stops the run it no longer needs. |

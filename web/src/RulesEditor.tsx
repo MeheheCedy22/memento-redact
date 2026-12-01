@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import AutoTextarea from './AutoTextarea'
 import { highlight, NumberedText, NumberedTextarea, type Part } from './Numbered'
-import { api, errorText, exportUrl, type PreviewResult, type Rule, type Ruleset } from './api'
-import { mergeRulesets } from './rulesets'
+import { api, exportUrl, type PreviewResult, type Rule, type Ruleset } from './api'
 
 export const updateSet = (sets: Ruleset[], i: number, patch: Partial<Ruleset>) =>
   sets.map((set, j) => (j === i ? { ...set, ...patch } : set))
@@ -109,37 +108,11 @@ type Props = {
 }
 
 export default function RulesEditor({ draft, saved, setDraft, defaults, hits, warnings, error, busy, onReset }: Props) {
-  const fileInput = useRef<HTMLInputElement>(null)
-  const importDialog = useRef<HTMLDialogElement>(null)
   const [picked, setPicked] = useState(0)
-  const [incoming, setIncoming] = useState<Ruleset[]>([])
-  const [chosen, setChosen] = useState<boolean[]>([])
-  const [importError, setImportError] = useState('')
   const missingPresets = defaults.filter((preset) => !draft.some((set) => set.name === preset.name))
   // the ruleset shown below the tabs; stays in range when rulesets are deleted or replaced
   const current = Math.min(picked, draft.length - 1)
   const updateAvailable = (set: Ruleset) => defaults.some((p) => p.name === set.name && p.preset !== set.preset)
-
-  // Reads a rules file on the server (it checks every rule) and lets the user pick what to take from it.
-  async function readFile(file: File) {
-    try {
-      const sets = await api.parse(await file.text())
-      setIncoming(sets)
-      setChosen(sets.map(() => true))
-      setImportError('')
-      importDialog.current?.showModal()
-    } catch (e) {
-      setImportError(errorText(e))
-    }
-  }
-
-  function finishImport(replaceAll: boolean) {
-    const taken = incoming.filter((_, k) => chosen[k])
-    const merged = mergeRulesets(draft, taken, replaceAll)
-    setDraft(merged)
-    setPicked(merged.findIndex((set) => set.name === taken[0].name)) // show what arrived
-    importDialog.current?.close()
-  }
 
   return (
     <main className="rules-page">
@@ -202,29 +175,11 @@ export default function RulesEditor({ draft, saved, setDraft, defaults, hits, wa
           </select>
         )}
         <span className="spacer" />
-        <a className="button" href={exportUrl} download="memento-rulesets.yml" title="Download the saved rules as YAML. Unsaved changes are not included.">
-          Export
-        </a>
-        <button onClick={() => fileInput.current?.click()} disabled={busy} title="Pick rulesets from a YAML or JSON file to add, or to replace all with. Not saved until you click Save.">
-          Import…
-        </button>
-        <input
-          ref={fileInput}
-          type="file"
-          accept=".yml,.yaml,.json"
-          hidden
-          onChange={async (e) => {
-            const file = e.target.files?.[0]
-            e.target.value = ''
-            if (file) await readFile(file)
-          }}
-        />
         <button className="danger" onClick={onReset} disabled={busy} title="Replace all rules, including your own, with the factory presets.">
           Reset all
         </button>
       </div>
 
-      {importError && <p className="error" role="alert">Import: {importError}</p>}
       {error && <p className="error" role="alert">{error}</p>}
 
       <nav className="tabs" aria-label="Rulesets">
@@ -363,31 +318,6 @@ export default function RulesEditor({ draft, saved, setDraft, defaults, hits, wa
           </section>
         )
       })}
-
-      <dialog ref={importDialog} aria-labelledby="import-title">
-        <h2 id="import-title">Import rulesets</h2>
-        <p className="muted">Pick what to take from the file. Nothing is saved until you click Save.</p>
-        {incoming.map((set, k) => (
-          <label key={k} className="pick">
-            <input type="checkbox" checked={chosen[k] ?? false} onChange={(e) => setChosen(chosen.map((c, j) => (j === k ? e.target.checked : c)))} />
-            {set.name}
-            <span className="muted">
-              {set.rules.length} {set.rules.length === 1 ? 'rule' : 'rules'}
-              {draft.some((d) => d.name === set.name) ? ', replaces yours on Add' : ''}
-            </span>
-          </label>
-        ))}
-        <div className="toolbar">
-          <button className="primary" onClick={() => finishImport(false)} disabled={!chosen.some(Boolean)} title="Add the picked rulesets. One with the same name as yours replaces it.">
-            Add
-          </button>
-          <button className="danger" onClick={() => finishImport(true)} disabled={!chosen.some(Boolean)} title="Your rulesets are replaced by the picked ones.">
-            Replace all
-          </button>
-          <span className="spacer" />
-          <button onClick={() => importDialog.current?.close()}>Cancel</button>
-        </div>
-      </dialog>
     </main>
   )
 }

@@ -16,8 +16,9 @@ These are operating notes for AI-assisted maintenance of `memento-redact`. Never
   - `restore.ts`: puts real values back into an LLM answer, and `remember` adds a copied text's map to the conversation (kept in `App.tsx`, memory only, sent as `known` with each preview).
   - `Numbered.tsx`: line numbers for the text pair and the Patterns fields (an invisible copy of the textarea text carries the numbers, so wrapped lines keep theirs), and `highlight`, which marks placeholders and outlines leaks.
   - `mapsort.ts`: sorting the map table by a column.
-  - `clipboard.ts`: copying with a visible note on failure.
+  - `clipboard.ts`: copying with a visible note on failure; falls back to the copy command on plain HTTP.
   - `RulesEditor.tsx`: the Rules page, with `Samples` (each rule's sample lines, redacted by that rule alone through `/v1/preview`).
+  - `Library.tsx`: the Library page: the saved rulesets with on/off switches, import and export. Every action saves at once (`store` in `App.tsx`), on top of what the server has at that moment.
   - `debug.ts`: builds the debug report from the marked map entries and missed texts.
   - `rulesets.ts`: merging an import into the rules, and profiles (saved on/off switches, matched by name).
   - `storage.ts`: the browser-only settings (saved debug reasons, profiles, text box height) in `localStorage`.

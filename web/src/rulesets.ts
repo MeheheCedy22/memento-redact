@@ -8,6 +8,9 @@ export function mergeRulesets(current: Ruleset[], incoming: Ruleset[], replaceAl
   return [...merged, ...incoming.filter((n) => !current.some((set) => set.name === n.name))]
 }
 
+export const switchRuleset = (sets: Ruleset[], name: string, on: boolean): Ruleset[] =>
+  sets.map((set) => (set.name === name ? { ...set, enabled: on } : set))
+
 // Switches are the on/off states of rulesets and their rules, matched by name. A profile is a saved set of them.
 export type Switches = { name: string; on: boolean; rules: { name: string; on: boolean }[] }[]
 export type Profile = { name: string; switches: Switches }

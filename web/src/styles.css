@@ -517,6 +517,26 @@ button.chip {
   font-weight: 600;
 }
 
+.stored {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.stored label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stored.off label {
+  opacity: 0.55;
+}
+
 dialog {
   min-width: min(28rem, 90vw);
   padding: 1rem 1.2rem;
@@ -535,6 +555,11 @@ dialog .pick {
   align-items: center;
   gap: 0.5rem;
   padding: 0.2rem 0;
+}
+
+dialog .pick input:not([type='checkbox']) {
+  flex: none;
+  width: 12rem;
 }
 
 dialog .toolbar {
