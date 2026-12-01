@@ -134,3 +134,5 @@ On `main` and on `v*` tags, the image is pushed to `ghcr.io/mehehecedy22/memento
 - `latest` from `main`
 - the version from `v*` tags (`v1.2.3` → `1.2.3`)
 - `sha-<commit>`
+
+On `main`, after the tests pass, the `pages` job publishes the demo to GitHub Pages (`make demo`, output `web/demo-dist`). It needs **Settings → Pages → Source: GitHub Actions** once.

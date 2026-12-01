@@ -216,7 +216,16 @@ func Save(path string, sets []*Ruleset) error {
 
 // LoadDefaults loads the factory presets, each stamped with its fingerprint.
 func LoadDefaults(path string) ([]*Ruleset, error) {
-	sets, err := Load(path)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDefaults(data)
+}
+
+// ParseDefaults decodes the factory presets, each stamped with its fingerprint.
+func ParseDefaults(data []byte) ([]*Ruleset, error) {
+	sets, err := Parse(data)
 	if err != nil {
 		return nil, err
 	}

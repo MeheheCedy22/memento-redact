@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api, errorText, type MapEntry, type PreviewResult, type Ruleset } from './api'
+import { api, demo, errorText, type MapEntry, type PreviewResult, type Ruleset } from './api'
 import Library from './Library'
 import { remember } from './restore'
 import RulesEditor, { hitKey } from './RulesEditor'
@@ -136,6 +136,7 @@ function App() {
     <>
       <header className="topbar">
         <strong className="brand">memento-redact</strong>
+        {demo && <span className="muted" title="Redaction runs in your browser. Text and rules never leave it.">demo</span>}
         <nav>
           <a href="#/" aria-current={page === 'redact' ? 'page' : undefined}>Redact</a>
           <a href="#/restore" aria-current={page === 'restore' ? 'page' : undefined} title="Put the real values back into an LLM's answer.">Restore</a>

@@ -4,6 +4,8 @@
 
 Redact logs, configs, emails and command output before you paste them into an LLM, then put the real values back into its answer. Self-hosted: your text never leaves your machine.
 
+**[Try the demo](https://mehehecedy22.github.io/memento-redact/)**: it runs entirely in your browser, and your rules are kept only in that tab.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/redact-dark.png">
   <img alt="The Redact page: PowerCLI output on the left, the same text with highlighted placeholders such as [HOST_1], [IP_1] and [SECRET_1] on the right, the rulesets and the map of placeholders below" src="docs/screenshots/redact-light.png">
@@ -62,6 +64,13 @@ Rules live in the `memento-data` volume and survive restarts and upgrades. The p
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/rules-dark.png">
   <img alt="The Rules page: the Organization ruleset with a regex rule for hosts and its sample line 'ssh admin@web01.prod.domain.tld' shown as 'ssh admin@[HOST_1].domain.tld', a words rule for the company domain with Number each part ticked, and an empty Names and codenames rule" src="docs/screenshots/rules-light.png">
+</picture>
+
+**Library**: every stored ruleset with an on/off switch, saved at once; two imported rulesets, one switched off.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/library-dark.png">
+  <img alt="The Library page: the four factory rulesets and the imported Customer names ticked, the imported Lab network switched off, each with its rule count, description and a Delete button, and Export and Import buttons at the top" src="docs/screenshots/library-light.png">
 </picture>
 
 **Debug mode**: a placeholder marked as a false positive with a description, and the report ready to copy.

@@ -6,6 +6,7 @@ These are operating notes for AI-assisted maintenance of `memento-redact`. Never
 
 - `cmd/server`: the HTTP server. It serves the API and the built UI (`STATIC_DIR`). On start it runs `rules.Sync`, and it exits if the rules do not load.
 - `cmd/cli`: the API client (`health`, `redact`, `preview`, `restore`, `rules list|export|import|reset|check|profile|enable|disable`). `parse` lets flags come after arguments. `restore.go` is a Go copy of `web/src/restore.ts` (restoring never goes through the server): change both, and their tests, together. Profiles (`profileOf`, `applyProfile`) use the same JSON as `web/src/rulesets.ts`.
+- `cmd/demo`: the GitHub Pages demo, built with `GOOS=js GOARCH=wasm` (`make demo`). It exposes `presets`, `parse` and `preview` to `web/src/demo.ts`; `preview` repeats what the server's preview handler does, so change both together. Its test runs in Node.
 - `config`: `config.Load()` reads settings from environment variables only; `default-rulesets.yml` holds the factory presets.
 - `internal/rules`: the Ruleset/Rule model, validation (`Compile`), matching (`Find`), YAML load and atomic save, and `Sync`. `Sync` seeds the rules on first start and upgrades unedited presets through the `preset` fingerprint; on/off switches and `samples` are not part of the fingerprint. `lint.go`: `Lint`, the rule warnings (greedy `.*`, missing `\b`, redacts ordinary text). `random.go`: `looksRandom` for rules with `random: true`.
 - `internal/redactor`: `Redact` runs all enabled rules on the original text. The longest match wins on overlaps. It numbers tokens per placeholder, ignoring case (`partNumbering` for `per_part`), and builds the map. `known` entries (an earlier map) keep their tokens and numbering continues after them; each entry carries its `placeholder` and `numbers` for that. It stops with an error when the request context ends. `leaks` finds redacted values still left in the text, through one suffix array over the unredacted parts (a scan per value took seconds on large logs).
@@ -21,6 +22,7 @@ These are operating notes for AI-assisted maintenance of `memento-redact`. Never
   - `Library.tsx`: the Library page: the saved rulesets with on/off switches, import and export. Every action saves at once (`store` in `App.tsx`), on top of what the server has at that moment.
   - `debug.ts`: builds the debug report from the marked map entries and missed texts.
   - `rulesets.ts`: merging an import into the rules, and profiles (saved on/off switches, matched by name).
+  - `demo.ts`: only in the demo build (`vite --mode demo`; `main.tsx` loads it before the first render). Loads the WebAssembly and replaces `api` with it; rules are kept in `localStorage` (`demoRules`). Export links are hidden there.
   - `storage.ts`: the browser-only settings (saved debug reasons, profiles, text box height) in `localStorage`.
   - `*.test.ts`: tests for the pure modules above (`npm test`, Node's built-in runner, excluded from `tsc`). Tested modules import each other with the `.ts` extension, because Node needs it (`allowImportingTsExtensions` in `tsconfig.json`).
   - `AutoTextarea.tsx`: form fields that grow with their content.

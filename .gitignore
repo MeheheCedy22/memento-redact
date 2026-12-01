@@ -13,3 +13,7 @@ data/
 
 # Claude Code session logs
 CC-Session-Logs/
+
+# the GitHub Pages demo build (make demo)
+web/src/wasm/
+web/demo-dist/

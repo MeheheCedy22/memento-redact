@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import AutoTextarea from './AutoTextarea'
 import { highlight, NumberedText, NumberedTextarea, type Part } from './Numbered'
-import { api, exportUrl, type PreviewResult, type Rule, type Ruleset } from './api'
+import { api, demo, exportUrl, type PreviewResult, type Rule, type Ruleset } from './api'
 
 export const updateSet = (sets: Ruleset[], i: number, patch: Partial<Ruleset>) =>
   sets.map((set, j) => (j === i ? { ...set, ...patch } : set))
@@ -215,7 +215,7 @@ export default function RulesEditor({ draft, saved, setDraft, defaults, hits, wa
                   Update available
                 </span>
               )}
-              {saved.some((s) => s.name === set.name) && (
+              {!demo && saved.some((s) => s.name === set.name) && (
                 <a className="button" href={`${exportUrl}&name=${encodeURIComponent(set.name)}`} download={`${set.name}.yml`} title="Download this ruleset as saved, as YAML. Unsaved changes are not included.">
                   Export
                 </a>

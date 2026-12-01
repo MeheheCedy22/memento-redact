@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { api, errorText, exportUrl, type Ruleset } from './api'
+import { api, demo, errorText, exportUrl, type Ruleset } from './api'
 import { mergeRulesets, switchRuleset } from './rulesets'
 
 type Props = {
@@ -40,10 +40,12 @@ export default function Library({ sets, busy, onStore }: Props) {
   return (
     <main className="rules-page">
       <div className="toolbar">
-        <span className="muted spacer">Ticked rulesets apply at once, on every device and in the CLI.</span>
-        <a className="button" href={exportUrl} download="memento-rulesets.yml" title="Download the stored rulesets as YAML.">
-          Export
-        </a>
+        <span className="muted spacer">{demo ? 'Ticked rulesets apply at once. They are kept in this tab until you close it.' : 'Ticked rulesets apply at once, on every device and in the CLI.'}</span>
+        {!demo && (
+          <a className="button" href={exportUrl} download="memento-rulesets.yml" title="Download the stored rulesets as YAML.">
+            Export
+          </a>
+        )}
         <button onClick={() => fileInput.current?.click()} disabled={busy} title="Store rulesets from a YAML or JSON file.">
           Import…
         </button>

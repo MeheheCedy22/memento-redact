@@ -1,19 +1,22 @@
 import type { Profile } from './rulesets'
 
-// Per-browser settings (saved reasons, profiles, text box height). Storage can be missing or full, e.g. in private mode:
-// then load returns fallback and store keeps nothing, so the value lasts until reload.
-function load(key: string, fallback: unknown): unknown {
+// Per-browser settings (saved reasons, profiles, text box height), and the demo's rules. Storage can be missing or full,
+// e.g. in private mode: then load returns fallback and store keeps nothing, so the value lasts until reload.
+// The demo uses the tab's sessionStorage: every page on the account's github.io shares its origin and localStorage,
+// but no other tab can read this tab's sessionStorage, and it is gone when the tab closes.
+const box = () => (import.meta.env?.MODE === 'demo' ? sessionStorage : localStorage)
+export function load(key: string, fallback: unknown): unknown {
   try {
-    const raw = localStorage.getItem(key)
+    const raw = box().getItem(key)
     return raw === null ? fallback : JSON.parse(raw)
   } catch {
     return fallback
   }
 }
 
-function store(key: string, value: unknown) {
+export function store(key: string, value: unknown) {
   try {
-    localStorage.setItem(key, JSON.stringify(value))
+    box().setItem(key, JSON.stringify(value))
   } catch {
     // see above
   }

@@ -47,6 +47,9 @@ export type PreviewResult = {
   leaks?: Leak[]
 }
 
+// The GitHub Pages build (vite --mode demo) has no server: demo.ts replaces api with the Go code compiled to WebAssembly.
+export const demo = import.meta.env.MODE === 'demo'
+
 // Same origin: the Go server serves the UI; `npm run dev` proxies these paths (vite.config.ts).
 export const exportUrl = '/v1/rulesets?format=yaml'
 
