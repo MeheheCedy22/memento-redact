@@ -1,4 +1,4 @@
-.PHONY: build cli web run test docker test-docker demo
+.PHONY: build cli web run test docker test-docker demo test-demo
 
 build:
 	go build -o bin/memento-redact ./cmd/server
@@ -22,6 +22,12 @@ docker:
 test-docker:
 	docker compose -f docker-compose.test.yml run --rm backend-test
 	docker compose -f docker-compose.test.yml run --rm frontend-test
+
+# Runs cmd/demo's test as WebAssembly in Node. Go's runner there fits arguments and environment into about 12 KB,
+# and CI runners set far more variables than that, so the test gets only what go needs.
+test-demo:
+	env -i PATH="$$(go env GOROOT)/lib/wasm:$$PATH" HOME="$$HOME" GOCACHE="$$(go env GOCACHE)" GOMODCACHE="$$(go env GOMODCACHE)" \
+		GOOS=js GOARCH=wasm go test ./cmd/demo
 
 # The GitHub Pages demo: the redaction compiled to WebAssembly, the UI without a server. Output: web/demo-dist.
 demo:

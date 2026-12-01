@@ -11,7 +11,7 @@ import (
 	"github.com/MeheheCedy22/memento-redact/internal/rules"
 )
 
-// Run with: GOOS=js GOARCH=wasm PATH="$(go env GOROOT)/lib/wasm:$PATH" go test ./cmd/demo
+// Run with: make test-demo (it runs in Node, with a trimmed environment)
 func TestPreviewWithPresets(t *testing.T) {
 	data, err := os.ReadFile("../../config/default-rulesets.yml")
 	if err != nil {
