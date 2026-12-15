@@ -34,3 +34,24 @@ func TestPreviewWithPresets(t *testing.T) {
 		t.Error("an invalid regex must be an error")
 	}
 }
+
+// The demo's export must be the file the server's GET /v1/rulesets?format=yaml writes.
+func TestYAMLMatchesServer(t *testing.T) {
+	data, err := os.ReadFile("../../config/default-rulesets.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sets, err := rules.ParseDefaults(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := rules.Marshal(sets)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in, _ := json.Marshal(sets) // the browser sends the rulesets as JSON
+	got, err := yaml(string(in))
+	if err != nil || got != string(want) {
+		t.Errorf("yaml = %v, %v; want the server's file", got, err)
+	}
+}

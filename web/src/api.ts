@@ -51,20 +51,23 @@ export type PreviewResult = {
 export const demo = import.meta.env.MODE === 'demo'
 
 // Same origin: the Go server serves the UI; `npm run dev` proxies these paths (vite.config.ts).
-export const exportUrl = '/v1/rulesets?format=yaml'
-
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
+async function request(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(path, init)
   if (!response.ok) {
     throw new Error((await response.text()).trim() || `${response.status} ${response.statusText}`)
   }
-  return response.json() as Promise<T>
+  return response
 }
+
+const call = async <T,>(path: string, init?: RequestInit): Promise<T> => (await request(path, init)).json() as Promise<T>
 
 export const api = {
   rulesets: () => call<Ruleset[]>('/v1/rulesets'),
   defaults: () => call<Ruleset[]>('/v1/rulesets/defaults'),
   reset: () => call<Ruleset[]>('/v1/rulesets/reset', { method: 'POST' }),
+  // the saved rulesets, or only the one named, as a YAML file that imports back
+  exportYaml: async (name?: string) =>
+    (await request(`/v1/rulesets?format=yaml${name === undefined ? '' : `&name=${encodeURIComponent(name)}`}`)).text(),
   save: (sets: Ruleset[]) =>
     call<Ruleset[]>('/v1/rulesets', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sets) }),
   // checks a rules file (YAML or JSON) and returns its rulesets without saving them

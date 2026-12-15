@@ -164,7 +164,7 @@ function App() {
       </header>
 
       {page === 'library' ? (
-        <Library sets={saved ?? []} busy={busy} onStore={store} />
+        <Library sets={saved ?? []} draft={draft} busy={busy} onStore={store} />
       ) : page !== 'rules' ? (
         <Workspace
           mode={page}

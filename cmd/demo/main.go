@@ -17,6 +17,7 @@ func main() {
 	js.Global().Set("memento", map[string]any{
 		"presets": call(func(in string) (any, error) { return rules.ParseDefaults([]byte(in)) }),
 		"parse":   call(func(in string) (any, error) { return rules.Parse([]byte(in)) }),
+		"yaml":    call(yaml),
 		"preview": call(preview),
 	})
 	select {} // keep the functions alive
@@ -58,4 +59,14 @@ func preview(in string) (any, error) {
 		redactor.Result
 		Warnings []rules.Warning `json:"warnings,omitempty"`
 	}{res, rules.Lint(req.Rulesets)}, nil
+}
+
+// yaml does what the server's GET /v1/rulesets?format=yaml does with the given rulesets.
+func yaml(in string) (any, error) {
+	sets, err := rules.Parse([]byte(in))
+	if err != nil {
+		return nil, err
+	}
+	data, err := rules.Marshal(sets)
+	return string(data), err
 }

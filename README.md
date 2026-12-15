@@ -48,8 +48,8 @@ Rules live in the `memento-data` volume and survive restarts and upgrades. The p
 3. **Restore the answer**: on the **Restore** page, paste what the LLM answered. Every placeholder of the conversation gets its real value back, also when the LLM changed the case, escaped the brackets (`\[HOST_1\]`) or used part of a domain on its own (`[DOMAIN_1]`). Placeholders it can't restore stay as they are and are outlined; hover one to see why. Restoring happens in your browser only.
 4. **Something is not redacted?** Add the word to *Organization → Names and codenames*, or add a regex rule on the **Rules** page (one tab per ruleset). The preview uses your edits right away. Put a few lines of your text under a rule's patterns (*Sample lines*) to see what that rule alone does with them. A rule that probably redacts too much or too little gets a warning, and its tab a `!`.
 5. **Profiles**: switch rulesets and rules on or off next to the text, then pick **Save switches as…** above *Rulesets* to keep that combination under a name. Picking a profile later applies it in one click. Profiles are saved in this browser.
-6. **Save** stores the rules on the server, for the CLI too. **Discard** goes back to the last save. **Restore preset** resets one ruleset, **Reset all** resets everything; the **Export** in a ruleset's tab downloads that ruleset as YAML.
-7. **Library**: every stored ruleset in one list. Tick the ones that should apply; this is saved at once, for every device and the CLI. **Import…** lists the rulesets in a YAML or JSON file: tick the ones to store, then **Add** (one with the same name replaces the stored one, so rename it to keep both) or **Replace all**. **Export** downloads them all as YAML.
+6. **Save** stores the rules on the server, for the CLI too. **Discard** goes back to the last save. **Restore preset** resets one ruleset, **Reset all** resets everything; the **Export** in a ruleset's tab downloads that ruleset as saved, as YAML. If it has unsaved edits, Export first shows what the file leaves out.
+7. **Library**: every stored ruleset in one list. Tick the ones that should apply; this is saved at once, for every device and the CLI. **Import…** lists the rulesets in a YAML or JSON file: tick the ones to store, choose **Add** (one with the same name replaces the stored one, so rename it to keep both) or **Replace all**, and check the list of what will change before you confirm. **Export** downloads them all, or the one in its row, as YAML.
 8. **Report a wrong redaction**: click **Debug** in the *Map*. Pick a reason next to a wrong placeholder (false positive, too much, too little, wrong type, wrong number, other) and add a description if you like. **New reason…** saves your own reason in this browser for next time. To report text that was not redacted, select it in *Redacted* and click **Add selection**. Then click **Copy report**. The report lists each item with its rule and the lines it occurs in. Only the values you marked are restored; everything else stays redacted.
 
 **Restore**: the LLM's answer on the left, the same answer with the real values on the right; `[HOST_9]` is not in the map, so it stays and is outlined.
@@ -70,7 +70,28 @@ Rules live in the `memento-data` volume and survive restarts and upgrades. The p
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/library-dark.png">
-  <img alt="The Library page: the four factory rulesets and the imported Customer names ticked, the imported Lab network switched off, each with its rule count, description and a Delete button, and Export and Import buttons at the top" src="docs/screenshots/library-light.png">
+  <img alt="The Library page: the four factory rulesets and the imported Customer names ticked, the imported Lab network switched off, each with its rule count, description, Export and Delete buttons, and Export and Import buttons at the top" src="docs/screenshots/library-light.png">
+</picture>
+
+**Import, Add**: before anything is stored, the changes are listed: green is new, red is removed, amber is changed.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/import-add-dark.png">
+  <img alt="The Import dialog with Add chosen: Organization changed, its Company domain patterns domain.tld removed and contoso.com and acme.sk added, Names and codenames with Northwind and Project Phoenix added, and the new rulesets Customer names and Lab network" src="docs/screenshots/import-add-light.png">
+</picture>
+
+**Import, Replace all**: the same file, and the stored rulesets it would delete.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/import-replace-dark.png">
+  <img alt="The Import dialog with Replace all chosen: the same changes as Add, plus Network, Personal data and Secrets marked removed with their rule counts, and a red Replace all button" src="docs/screenshots/import-replace-light.png">
+</picture>
+
+**Export with unsaved edits**: the file has the saved rules, so Export first shows what it leaves out.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/export-dark.png">
+  <img alt="The Export dialog for Organization: the unsaved edits not in the file, a new description, Hosts in our domain switched off and fabrikam.com added to Company domain, with Download saved and Cancel buttons" src="docs/screenshots/export-light.png">
 </picture>
 
 **Debug mode**: a placeholder marked as a false positive with a description, and the report ready to copy.

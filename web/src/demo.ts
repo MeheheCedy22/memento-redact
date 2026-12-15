@@ -7,7 +7,7 @@ import { api, type MapEntry, type PreviewResult, type Ruleset } from './api'
 import { load, store } from './storage'
 
 type Go = { importObject: WebAssembly.Imports; run: (instance: WebAssembly.Instance) => Promise<void> }
-type Memento = Record<'presets' | 'parse' | 'preview', (input: string) => string>
+type Memento = Record<'presets' | 'parse' | 'yaml' | 'preview', (input: string) => string>
 const global = globalThis as unknown as { Go: new () => Go; memento: Memento }
 
 function call<T>(name: keyof Memento, input: string): T {
@@ -48,6 +48,12 @@ export async function install() {
     defaults: async () => presets(),
     reset: async () => keep(presets()),
     save: async (sets: Ruleset[]) => keep(sets),
+    // as the server's GET /v1/rulesets?format=yaml&name=
+    exportYaml: async (name?: string) => {
+      const sets = saved().filter((s) => name === undefined || s.name.toLowerCase() === name.toLowerCase())
+      if (name !== undefined && !sets.length) throw new Error(`ruleset ${JSON.stringify(name)} not found`)
+      return call<string>('yaml', JSON.stringify(sets))
+    },
     parse: async (file: string) => call<Ruleset[]>('parse', file),
     preview: async (text: string, rulesets: Ruleset[], known: MapEntry[], signal: AbortSignal) => {
       if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
