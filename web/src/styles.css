@@ -184,7 +184,15 @@ textarea {
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   margin-right: 0.5rem;
+}
+
+.brand img {
+  width: 1.4em;
+  height: 1.4em;
 }
 
 .topbar nav {

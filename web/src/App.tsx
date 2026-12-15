@@ -135,7 +135,10 @@ function App() {
   return (
     <>
       <header className="topbar">
-        <strong className="brand">memento-redact</strong>
+        <strong className="brand">
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
+          memento-redact
+        </strong>
         {demo && <span className="muted" title="Redaction runs in your browser. Text and rules never leave it.">demo</span>}
         <nav>
           <a href="#/" aria-current={page === 'redact' ? 'page' : undefined}>Redact</a>
