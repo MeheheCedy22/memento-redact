@@ -614,6 +614,10 @@ dialog h3 {
   margin: 0 0 0.3rem;
 }
 
+.diff-set h3 .muted {
+  font-weight: normal;
+}
+
 .diff-kind {
   display: inline-block;
   padding: 0 0.4em;

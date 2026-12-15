@@ -1,6 +1,7 @@
-import type { Profile } from './rulesets'
+import type { Ruleset } from './api'
+import { mergeRulesets, type Profile } from './rulesets'
 
-// Per-browser settings (saved reasons, profiles, text box height), and the demo's rules. Storage can be missing or full,
+// Per-browser settings (saved reasons, profiles, text box height, the import/export baseline), and the demo's rules. Storage can be missing or full,
 // e.g. in private mode: then load returns fallback and store keeps nothing, so the value lasts until reload.
 // The demo is safe in localStorage only on its own origin (redact.cederle.com): all pages on a github.io account share one.
 const box = () => localStorage
@@ -43,3 +44,18 @@ export function savedPairHeight(): number | null {
 }
 
 export const savePairHeight = (height: number) => store('pairHeight', height)
+
+// Each ruleset as it was last imported or exported in this browser, and when: the Library's Changes compares with it.
+export type Baseline = { sets: Ruleset[]; when: Record<string, { at: string; via: 'import' | 'export' }> }
+
+export function savedBaseline(): Baseline {
+  const b = load('baseline', null) as Baseline | null
+  return Array.isArray(b?.sets) && typeof b?.when === 'object' && b.when !== null ? b : { sets: [], when: {} }
+}
+
+// recordBaseline keeps sets as they were imported or exported now. With all, they are the whole library: the rest is forgotten.
+export function recordBaseline(sets: Ruleset[], via: 'import' | 'export', all: boolean) {
+  const old: Baseline = all ? { sets: [], when: {} } : savedBaseline()
+  const at = new Date().toISOString()
+  store('baseline', { sets: mergeRulesets(old.sets, sets, false), when: { ...old.when, ...Object.fromEntries(sets.map((s) => [s.name, { at, via }])) } })
+}

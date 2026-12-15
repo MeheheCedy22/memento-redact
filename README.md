@@ -49,7 +49,7 @@ Rules live in the `memento-data` volume and survive restarts and upgrades. The p
 4. **Something is not redacted?** Add the word to *Organization → Names and codenames*, or add a regex rule on the **Rules** page (one tab per ruleset). The preview uses your edits right away. Put a few lines of your text under a rule's patterns (*Sample lines*) to see what that rule alone does with them. A rule that probably redacts too much or too little gets a warning, and its tab a `!`.
 5. **Profiles**: switch rulesets and rules on or off next to the text, then pick **Save switches as…** above *Rulesets* to keep that combination under a name. Picking a profile later applies it in one click. Profiles are saved in this browser; **Export** downloads the picked one as a file for the CLI's `--profile` or another browser, and **Import profile…** in the same list reads one back.
 6. **Save** stores the rules on the server, for the CLI too. **Discard** goes back to the last save. **Restore preset** resets one ruleset, **Reset all** resets everything; the **Export** in a ruleset's tab downloads that ruleset as saved, as YAML. If it has unsaved edits, Export first shows what the file leaves out.
-7. **Library**: every stored ruleset in one list. Tick the ones that should apply; this is saved at once, for every device and the CLI. **Import…** lists the rulesets in a YAML or JSON file: tick the ones to store, choose **Add** (one with the same name replaces the stored one, so rename it to keep both) or **Replace all**, and check the list of what will change before you confirm. **Export** downloads them all, or the one in its row, as YAML.
+7. **Library**: every stored ruleset in one list. Tick the ones that should apply; this is saved at once, for every device and the CLI. **Import…** lists the rulesets in a YAML or JSON file: tick the ones to store, choose **Add** (one with the same name replaces the stored one, so rename it to keep both) or **Replace all**, and check the list of what will change before you confirm. **Export** downloads them all, or the one in its row, as YAML. **Changes…** compares each ruleset with how it was last imported or exported in this browser.
 8. **Report a wrong redaction**: click **Debug** in the *Map*. Pick a reason next to a wrong placeholder (false positive, too much, too little, wrong type, wrong number, other) and add a description if you like. **New reason…** saves your own reason in this browser for next time. To report text that was not redacted, select it in *Redacted* and click **Add selection**. Then click **Copy report**. The report lists each item with its rule and the lines it occurs in. Only the values you marked are restored; everything else stays redacted.
 
 **Restore**: the LLM's answer on the left, the same answer with the real values on the right; `[HOST_9]` is not in the map, so it stays and is outlined.
@@ -70,7 +70,7 @@ Rules live in the `memento-data` volume and survive restarts and upgrades. The p
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/library-dark.png">
-  <img alt="The Library page: the four factory rulesets and the imported Customer names ticked, the imported Lab network switched off, each with its rule count, description, Export and Delete buttons, and Export and Import buttons at the top" src="docs/screenshots/library-light.png">
+  <img alt="The Library page: the four factory rulesets and the imported Customer names ticked, the imported Lab network switched off, each with its rule count, description, Export and Delete buttons, and Changes, Export and Import buttons at the top" src="docs/screenshots/library-light.png">
 </picture>
 
 **Import, Add**: before anything is stored, the changes are listed: green is new, red is removed, amber is changed.
@@ -85,6 +85,13 @@ Rules live in the `memento-data` volume and survive restarts and upgrades. The p
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/import-replace-dark.png">
   <img alt="The Import dialog with Replace all chosen: the same changes as Add, plus Network, Personal data and Secrets marked removed with their rule counts, and a red Replace all button" src="docs/screenshots/import-replace-light.png">
+</picture>
+
+**Changes since the last import or export**: each ruleset compared with its last imported or exported version, saved edits included.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/changes-dark.png">
+  <img alt="The Changes dialog: Organization, imported, with fabrikam.com added to Company domain and Names and codenames switched off; Customer names, imported, with Fabrikam replaced by Tailspin; Secrets and Lab network unchanged; Network and Personal data never imported or exported" src="docs/screenshots/changes-light.png">
 </picture>
 
 **Export with unsaved edits**: the file has the saved rules, so Export first shows what it leaves out.

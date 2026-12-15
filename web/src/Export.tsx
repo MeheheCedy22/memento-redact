@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { api, errorText, type Ruleset } from './api'
 import Diff from './Diff'
 import { diffRulesets, type SetChange } from './changes'
+import { recordBaseline } from './storage'
 
 type Props = {
   saved: Ruleset[]
@@ -26,7 +27,9 @@ export default function Export({ saved, draft, name, disabled }: Props) {
 
   async function save() {
     try {
-      download(await api.exportYaml(name), name === undefined ? 'memento-rulesets.yml' : `${name}.yml`)
+      const text = await api.exportYaml(name)
+      download(text, name === undefined ? 'memento-rulesets.yml' : `${name}.yml`)
+      recordBaseline(await api.parse(text), 'export', name === undefined)
       dialog.current?.close()
     } catch (e) {
       setError(errorText(e))

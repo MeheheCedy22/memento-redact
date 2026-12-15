@@ -4,6 +4,7 @@ import Diff from './Diff'
 import { diffRulesets } from './changes'
 import Export from './Export'
 import { mergeRulesets, switchRuleset } from './rulesets'
+import { recordBaseline, savedBaseline, type Baseline } from './storage'
 
 type Props = {
   sets: Ruleset[]
@@ -22,6 +23,13 @@ export default function Library({ sets, draft, busy, onStore }: Props) {
   const [chosen, setChosen] = useState<boolean[]>([])
   const [importError, setImportError] = useState('')
   const [replaceAll, setReplaceAll] = useState(false)
+  const changesDialog = useRef<HTMLDialogElement>(null)
+  const [baseline, setBaseline] = useState<Baseline>({ sets: [], when: {} })
+  const known = (name: string) => baseline.when[name] !== undefined
+  const sinceBaseline = diffRulesets(baseline.sets, draft.filter((s) => known(s.name)))
+  const notes = Object.fromEntries(
+    Object.entries(baseline.when).map(([name, w]) => [name, `${w.via === 'import' ? 'imported' : 'exported'} ${new Date(w.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`]),
+  )
   const result = mergeRulesets(sets, incoming.filter((_, k) => chosen[k]), replaceAll)
 
   // Reads a rules file on the server (it checks every rule) and lets the user pick what to store from it.
@@ -42,6 +50,7 @@ export default function Library({ sets, draft, busy, onStore }: Props) {
     if (replaceAll && !confirm('Delete all stored rulesets except the picked ones?\n\nExport first if you want a copy.')) return
     const taken = incoming.filter((_, k) => chosen[k])
     onStore((current) => mergeRulesets(current, taken, replaceAll))
+    recordBaseline(taken, 'import', replaceAll)
     importDialog.current?.close()
   }
 
@@ -49,6 +58,15 @@ export default function Library({ sets, draft, busy, onStore }: Props) {
     <main className="rules-page">
       <div className="toolbar">
         <span className="muted spacer">{demo ? 'Ticked rulesets apply at once. They are kept in this browser.' : 'Ticked rulesets apply at once, on every device and in the CLI.'}</span>
+        <button
+          onClick={() => {
+            setBaseline(savedBaseline())
+            changesDialog.current?.showModal()
+          }}
+          title="What changed since each ruleset was last imported or exported in this browser."
+        >
+          Changes…
+        </button>
         <Export saved={sets} draft={draft} disabled={busy} />
         <button onClick={() => fileInput.current?.click()} disabled={busy} title="Store rulesets from a YAML or JSON file.">
           Import…
@@ -92,6 +110,32 @@ export default function Library({ sets, draft, busy, onStore }: Props) {
           </button>
         </div>
       ))}
+
+      <dialog ref={changesDialog} aria-labelledby="changes-title">
+        <h2 id="changes-title">Changes since the last import or export</h2>
+        {Object.keys(baseline.when).length === 0 ? (
+          <p className="muted">Nothing was imported or exported in this browser yet.</p>
+        ) : (
+          <>
+            <p className="muted">
+              Each ruleset as last imported or exported in this browser, compared with your rules now{diffRulesets(sets, draft).length ? ', unsaved edits included' : ''}.
+            </p>
+            <Diff changes={sinceBaseline} notes={notes} />
+            {draft.some((s) => known(s.name) && !sinceBaseline.some((c) => c.name === s.name)) && (
+              <p className="muted">
+                Unchanged: {draft.filter((s) => known(s.name) && !sinceBaseline.some((c) => c.name === s.name)).map((s) => `${s.name} (${notes[s.name]})`).join(', ')}
+              </p>
+            )}
+            {draft.some((s) => !known(s.name)) && (
+              <p className="muted">Never imported or exported here: {draft.filter((s) => !known(s.name)).map((s) => s.name).join(', ')}</p>
+            )}
+          </>
+        )}
+        <div className="toolbar">
+          <span className="spacer" />
+          <button onClick={() => changesDialog.current?.close()}>Close</button>
+        </div>
+      </dialog>
 
       <dialog ref={importDialog} aria-labelledby="import-title">
         <h2 id="import-title">Import rulesets</h2>
