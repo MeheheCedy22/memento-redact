@@ -4,7 +4,7 @@
 
 Redact logs, configs, emails and command output before you paste them into an LLM, then put the real values back into its answer. Self-hosted: your text never leaves your machine.
 
-**[Try the demo](https://redact.cederle.com/)**: it runs entirely in your browser, and your rules are kept only in that tab.
+**[Try the demo](https://redact.cederle.com/)**: it runs entirely in your browser, and your rules are kept only in that browser.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/redact-dark.png">

@@ -40,7 +40,7 @@ export default function Library({ sets, busy, onStore }: Props) {
   return (
     <main className="rules-page">
       <div className="toolbar">
-        <span className="muted spacer">{demo ? 'Ticked rulesets apply at once. They are kept in this tab until you close it.' : 'Ticked rulesets apply at once, on every device and in the CLI.'}</span>
+        <span className="muted spacer">{demo ? 'Ticked rulesets apply at once. They are kept in this browser.' : 'Ticked rulesets apply at once, on every device and in the CLI.'}</span>
         {!demo && (
           <a className="button" href={exportUrl} download="memento-rulesets.yml" title="Download the stored rulesets as YAML.">
             Export

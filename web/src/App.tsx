@@ -156,6 +156,7 @@ function App() {
             <button onClick={discard} disabled={busy} title="Go back to the last saved rules.">Discard</button>
           </>
         )}
+        {demo && <a href="https://cederle.com/">cederle.com</a>}
         <button onClick={toggleTheme} title="Switch between light and dark mode.">{theme === 'dark' ? 'Light' : 'Dark'}</button>
       </header>
 
