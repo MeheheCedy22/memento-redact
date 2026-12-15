@@ -11,7 +11,7 @@ type Props = {
   disabled?: boolean
 }
 
-function download(text: string, file: string) {
+export function download(text: string, file: string) {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'application/yaml' })), download: file })
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import AutoTextarea from './AutoTextarea'
-import type { MapEntry, PreviewResult, Ruleset } from './api'
+import { errorText, type MapEntry, type PreviewResult, type Ruleset } from './api'
 import { copyText } from './clipboard'
+import { download } from './Export'
 import { highlight, NumberedText, NumberedTextarea } from './Numbered'
 import Restore from './Restore'
 import { remember } from './restore'
 import { debugReport, reasons, type Mark } from './debug'
 import { nextSort, sortMap, type Sort, type SortKey } from './mapsort'
-import { activeProfile, applySwitches, switchesOf } from './rulesets'
+import { activeProfile, applySwitches, parseSwitches, switchesOf } from './rulesets'
 import { savePairHeight, saveProfiles, saveReasons, savedPairHeight, savedProfiles, savedReasons } from './storage'
 import { Count, hitKey, updateRule, updateSet } from './RulesEditor'
 
@@ -26,7 +27,7 @@ Owner: jane.doe@domain.tld, +420 777 123 456
 `
 
 const entryKey = (entry: MapEntry) => entry.token + '\u0000' + entry.original
-// select values of "New reason…" and "Save switches as…"; a name cannot contain them
+// select values of "New reason…", "Save switches as…" and "Import profile…"; a name cannot contain them
 const newReason = '\u0000new'
 
 // the sortable columns of the map table: key, header, what it means
@@ -37,6 +38,7 @@ const columns: [SortKey, string, string][] = [
   ['count', '#', 'Occurrences'],
 ]
 const newProfile = '\u0000save'
+const importProfile = '\u0000import'
 
 type Props = {
   // the Redact page, or the Restore page (same layout, the text pair shows an LLM answer instead)
@@ -68,6 +70,7 @@ export default function Workspace({ mode, conversation, onCopied, onNewConversat
   const [profiles, setProfiles] = useState(savedProfiles)
   const active = activeProfile(draft, profiles)
   const outputRef = useRef<HTMLDivElement>(null)
+  const profileFile = useRef<HTMLInputElement>(null)
   const pairRef = useRef<HTMLDivElement>(null)
   const jumps = useRef(new Map<string, number>())
 
@@ -142,8 +145,12 @@ export default function Workspace({ mode, conversation, onCopied, onNewConversat
     saveReasons(next)
   }
 
-  // Applies a saved profile to the switches, or saves the current switches under a name.
+  // Applies a saved profile to the switches, saves the current switches under a name, or imports a profile file.
   function pickProfile(value: string) {
+    if (value === importProfile) {
+      profileFile.current?.click()
+      return
+    }
     if (value !== newProfile) {
       const profile = profiles.find((p) => p.name === value)
       if (profile) setDraft(applySwitches(draft, profile.switches))
@@ -154,6 +161,25 @@ export default function Workspace({ mode, conversation, onCopied, onNewConversat
     const next = [...profiles.filter((p) => p.name !== name), { name, switches: switchesOf(draft) }]
     setProfiles(next)
     saveProfiles(next)
+  }
+
+  async function readProfile(file: File) {
+    try {
+      const switches = parseSwitches(await file.text())
+      const name = prompt('Name of the profile', file.name.replace(/\.json$/i, ''))?.trim()
+      if (!name || (profiles.some((p) => p.name === name) && !confirm(`Replace the profile ${name}?`))) return
+      const next = [...profiles.filter((p) => p.name !== name), { name, switches }]
+      setProfiles(next)
+      saveProfiles(next)
+    } catch (e) {
+      alert(`Import: ${errorText(e)}`)
+    }
+  }
+
+  // the file `memento-redact-cli --profile` reads, formatted as `rules profile` prints it
+  const exportProfile = () => {
+    const profile = profiles.find((p) => p.name === active)
+    if (profile) download(JSON.stringify(profile.switches, null, 2) + '\n', `${profile.name}.json`)
   }
 
   function deleteProfile() {
@@ -241,7 +267,24 @@ export default function Workspace({ mode, conversation, onCopied, onNewConversat
                 </option>
               ))}
               <option value={newProfile}>Save switches as…</option>
+              <option value={importProfile}>Import profile…</option>
             </select>
+            <input
+              ref={profileFile}
+              type="file"
+              accept=".json"
+              hidden
+              onChange={async (e) => {
+                const file = e.target.files?.[0]
+                e.target.value = ''
+                if (file) await readProfile(file)
+              }}
+            />
+            {active && (
+              <button onClick={exportProfile} title="Download this profile as a JSON file. The CLI's --profile reads it.">
+                Export
+              </button>
+            )}
             {active && (
               <button className="danger" onClick={deleteProfile} aria-label={`Delete profile ${active}`} title="Delete this profile. The switches stay as they are.">
                 ✕

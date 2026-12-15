@@ -18,6 +18,17 @@ export type Profile = { name: string; switches: Switches }
 export const switchesOf = (sets: Ruleset[]): Switches =>
   sets.map((set) => ({ name: set.name, on: set.enabled, rules: set.rules.map((r) => ({ name: r.name, on: r.enabled })) }))
 
+// parseSwitches reads a profile file: the JSON list that Export on the Redact page and `rules profile` in the CLI write.
+export function parseSwitches(text: string): Switches {
+  const data: unknown = JSON.parse(text)
+  const isSwitch = (s: unknown): s is { name: string; on: boolean; rules?: unknown } =>
+    typeof (s as { name?: unknown })?.name === 'string' && typeof (s as { on?: unknown })?.on === 'boolean'
+  if (!Array.isArray(data) || !data.every((s) => isSwitch(s) && (s.rules === undefined || (Array.isArray(s.rules) && s.rules.every(isSwitch))))) {
+    throw new Error('not a profile file: expected a list like [{"name": "Network", "on": true, "rules": [{"name": "MAC address", "on": false}]}]')
+  }
+  return data.map((s) => ({ name: s.name, on: s.on, rules: ((s.rules ?? []) as { name: string; on: boolean }[]).map((r) => ({ name: r.name, on: r.on })) }))
+}
+
 // applySwitches sets the saved states; rulesets and rules the profile does not know keep their state.
 export function applySwitches(sets: Ruleset[], switches: Switches): Ruleset[] {
   return sets.map((set) => {
