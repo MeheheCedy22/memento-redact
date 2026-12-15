@@ -183,6 +183,28 @@ textarea {
   border-bottom: 1px solid var(--border);
 }
 
+.topbar .ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.topbar .ext:hover, .topbar .ext:focus-visible {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.topbar .ext svg {
+  width: 16px;
+  height: 16px;
+}
+
 .brand {
   display: flex;
   align-items: center;
